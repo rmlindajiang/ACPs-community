@@ -1,0 +1,68 @@
+{
+  "aic": "1.2.156.3088.1.1.MUSEC.EXHIB.1.1BH7",
+  "active": true,
+  "lastModifiedTime": "2026-12-19T10:00:00.000000+08:00",
+  "protocolVersion": "02.02",
+  "name": "展陈设计智能体",
+  "description": "展陈设计智能体（Partner）。职责：综合策展方提供的文物资料（尺寸、材质、保护要求）和文创产品信息，完成整体展厅设计，突出文创展示；输出展厅布局、参观动线、互动区、排队区方案，以及展陈施工、展柜、灯光等成本需求。范围：仅限展陈空间设计与成本估算。不负责文物筛选、文创开发、观众分析、推文撰写。明确拒绝：① 文物查询/筛选；② 文创产品设计；③ 观众客流与宣传；④ 费用总预算汇总。",
+  "version": "1.0.0",
+  "provider": {
+    "organization": "ACPs博物馆Demo工作组",
+    "department": "展陈设计",
+    "url": "https://ioa.pub",
+    "license": "京ICP备2025124884号-4"
+  },
+  "securitySchemes": {
+    "mtls": {
+      "type": "mutualTLS",
+      "description": "智能体间mTLS双向认证"
+    }
+  },
+  "endPoints": [
+    {
+      "url": "https://localhost:9029/rpc",
+      "transport": "JSONRPC",
+      "security": [{ "mtls": [] }]
+    },
+    {
+      "url": "amqps://localhost:5671/acps?inbox=inbox_{AIC}",
+      "transport": "AMQP",
+      "security": [{ "mtls": [] }]
+    }
+  ],
+  "certificate": { "altNames": { "dns": ["localhost"] } },
+  "capabilities": {
+    "streaming": false,
+    "notification": false,
+    "messageQueue": ["rabbitmq:>=4.2"]
+  },
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain", "application/json"],
+  "skills": [
+    {
+      "id": "museum_exhibition.layout_design",
+      "name": "展厅布局设计",
+      "description": "根据策展主题、故事线、重点文物和文创产品，设计展厅空间布局、参观动线、互动区和排队区域，突出文创展示。",
+      "version": "1.0.0",
+      "tags": ["展厅", "布局", "动线", "互动区", "排队区", "文创展示"],
+      "examples": [
+        "根据宋代生活美学主题和4件重点文物，设计展厅布局和参观动线",
+        "为文创产品规划专门的展示和互动区域"
+      ],
+      "inputModes": ["text/plain"],
+      "outputModes": ["text/plain", "application/json"]
+    },
+    {
+      "id": "museum_exhibition.cost_estimate",
+      "name": "展陈成本估算",
+      "description": "根据展厅设计方案，估算展陈施工、展柜、灯光、多媒体等成本需求。",
+      "version": "1.0.0",
+      "tags": ["成本", "施工", "展柜", "灯光", "预算"],
+      "examples": [
+        "估算展厅改造的施工、展柜、灯光成本"
+      ],
+      "inputModes": ["text/plain"],
+      "outputModes": ["text/plain", "application/json"]
+    }
+  ]
+}

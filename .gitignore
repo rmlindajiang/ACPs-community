@@ -62,3 +62,7 @@ coverage.xml
 # local settings
 acps-design
 .repos-makeup
+
+# 本地临时证书/密钥（不入库）
+demo-partner/tmp-*.key
+demo-partner/tmp-*.csr

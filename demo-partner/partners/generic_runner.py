@@ -1004,6 +1004,52 @@ class GenericRunner:
 
         return f"{desc}\n{skills_text}".strip()
 
+    def _build_search_query(self, requirements: dict[str, Any]) -> str:
+        """从 requirements 提取联网搜索词。"""
+        search_cfg = self.config.get("search", {})
+        prefix = search_cfg.get("query_prefix", "").strip()
+        parts: list[str] = []
+        if prefix:
+            parts.append(prefix)
+
+        global_slots = requirements.get("global", {}) if isinstance(requirements, dict) else {}
+        topic = global_slots.get("topic")
+        if topic:
+            parts.append(str(topic))
+        keywords = global_slots.get("keywords")
+        if isinstance(keywords, list):
+            parts.extend(str(k) for k in keywords[:3])
+        elif keywords:
+            parts.append(str(keywords))
+
+        # 兜底：无 global 时，把 requirements 里的短字符串值拼进来
+        if len(parts) <= (1 if prefix else 0):
+            for value in (requirements or {}).values():
+                if isinstance(value, str) and value.strip():
+                    parts.append(value.strip())
+
+        return " ".join(parts).strip()
+
+    async def _maybe_search(self, requirements: dict[str, Any]) -> str:
+        """可选联网搜索。config.toml [search] enabled=true 且配置 BOCHA_API_KEY 时启用。"""
+        search_cfg = self.config.get("search", {})
+        if not search_cfg.get("enabled", False):
+            return ""
+        try:
+            from partners import bocha_search  # type: ignore[import-not-found]
+        except ImportError:
+            import bocha_search  # type: ignore[no-redef]
+
+        if not bocha_search.is_enabled():
+            self.logger.warning("联网搜索已启用但未配置 BOCHA_API_KEY，跳过搜索")
+            return ""
+
+        query = self._build_search_query(requirements)
+        if not query:
+            return ""
+        self.logger.info("联网搜索", query=query)
+        return await bocha_search.search_async(query)
+
     async def _run_decision_stage(self, task_id: str, command: TaskCommand) -> None:
         """
         Decision 阶段：判断请求是否在服务范围内。
@@ -1534,6 +1580,16 @@ class GenericRunner:
                 user_prompt = prod_config.get("user", "").replace("{{requirements}}", requirements_json)
                 if "{{requirements}}" not in user_prompt:
                     user_prompt += f"\n\nRequirements:\n{requirements_json}"
+
+                # 可选联网搜索：config.toml [search] enabled=true 时启用
+                search_result = await self._maybe_search(ctx.requirements)
+                if search_result:
+                    system_prompt = (
+                        system_prompt
+                        + "\n\n[联网搜索到的真实资料]\n"
+                        + search_result
+                        + "\n\n请优先基于上述联网资料生成，资料不足处再结合你的知识补充。"
+                    )
 
                 final_output = await self._call_llm(
                     "production",

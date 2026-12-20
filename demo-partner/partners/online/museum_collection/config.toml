@@ -1,0 +1,44 @@
+[app]
+identity_binding_enabled = true
+
+# LLM 参数统一通过环境变量提供，避免将真实凭据打包进仓库或发布物。
+[llm.fast]
+api_key_env = "PARTNER_LLM_FAST_API_KEY"
+base_url_env = "PARTNER_LLM_FAST_BASE_URL"
+model_env = "PARTNER_LLM_FAST_MODEL"
+max_tokens = 512
+temperature = 0.2
+
+[llm.default]
+api_key_env = "PARTNER_LLM_DEFAULT_API_KEY"
+base_url_env = "PARTNER_LLM_DEFAULT_BASE_URL"
+model_env = "PARTNER_LLM_DEFAULT_MODEL"
+max_tokens = 4096
+temperature = 0.3
+
+[server]
+host = "0.0.0.0"
+port = 9027
+
+[server.mtls]
+tls_enabled = true
+verify_client = true
+cert_file = "server.pem"
+key_file = "server.key"
+ca_file = "trust-bundle.pem"
+
+[rabbitmq]
+host = "localhost"
+port = 5671
+vhost = "acps"
+
+[concurrency]
+max_concurrent_tasks = 10
+
+[log]
+level = "DEBUG"
+
+# 联网搜索（博查）：production 阶段先联网搜索故宫馆藏文物，再让大模型生成介绍
+[search]
+enabled = true
+query_prefix = "故宫博物院馆藏文物"

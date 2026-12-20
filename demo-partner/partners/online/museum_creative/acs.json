@@ -1,0 +1,94 @@
+{
+  "aic": "1.2.156.3088.1.1.MUSEC.CREAT.1.0DEH",
+  "active": true,
+  "lastModifiedTime": "2026-12-19T10:00:00.000000+08:00",
+  "protocolVersion": "02.02",
+  "name": "博物馆文创开发智能体",
+  "description": "博物馆文创开发智能体（Partner）。职责：根据策展方提供的主题、故事线和候选文物，提出可开发的文创方向，完成正式产品设计，提交产品清单、数量和预算。范围：仅限文创开发与产品设计。不负责文物筛选、展陈设计、观众分析。明确拒绝：① 文物查询/筛选请求；② 展厅布局设计；③ 观众分析/宣传。",
+  "version": "1.0.0",
+  "provider": {
+    "organization": "ACPs博物馆Demo工作组",
+    "department": "文创开发",
+    "url": "https://ioa.pub",
+    "license": "京ICP备2025124884号-4"
+  },
+  "securitySchemes": {
+    "mtls": {
+      "type": "mutualTLS",
+      "description": "智能体间mTLS双向认证"
+    }
+  },
+  "endPoints": [
+    {
+      "url": "https://localhost:9028/rpc",
+      "transport": "JSONRPC",
+      "security": [
+        {
+          "mtls": []
+        }
+      ]
+    },
+    {
+      "url": "amqps://localhost:5671/acps?inbox=inbox_{AIC}",
+      "transport": "AMQP",
+      "security": [
+        {
+          "mtls": []
+        }
+      ]
+    }
+  ],
+  "certificate": {
+    "altNames": {
+      "dns": ["localhost"]
+    }
+  },
+  "capabilities": {
+    "streaming": false,
+    "notification": false,
+    "messageQueue": ["rabbitmq:>=4.2"]
+  },
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain", "application/json"],
+  "skills": [
+    {
+      "id": "museum_creative.search_products",
+      "name": "文创产品匹配查询",
+      "description": "根据推文主题和关键词查询相关文创产品，返回产品名称、设计理念、产品介绍、特色、价格、销售状态、关联的真实 artifact_id 和图片占位。",
+      "version": "1.0.0",
+      "tags": ["文创", "产品", "匹配", "artifact_id", "在售"],
+      "examples": [
+        "根据宋代生活美学主题和关键词查询相关文创产品及关联的真实 artifact_id",
+        "查找汝窑、建窑相关文物对应的文创产品"
+      ],
+      "inputModes": ["text/plain"],
+      "outputModes": ["text/plain", "application/json"]
+    },
+    {
+      "id": "museum_creative.direction_design",
+      "name": "文创方向设计",
+      "description": "根据展览主题、故事线和候选文物，提出多个可开发的文创方向创意，每个方向关联文物、有设计理念、面向目标人群。",
+      "version": "1.0.0",
+      "tags": ["文创", "方向", "创意", "设计理念", "故事线"],
+      "examples": [
+        "根据宋代生活美学主题和汝窑、建窑等候选文物，提出可开发的文创方向",
+        "围绕故事线为每件重点文物设计文创方向"
+      ],
+      "inputModes": ["text/plain"],
+      "outputModes": ["text/plain", "application/json"]
+    },
+    {
+      "id": "museum_creative.product_design",
+      "name": "文创产品设计",
+      "description": "为已采纳的文创方向完成正式产品设计（设计理念、产品介绍、特色），并提交产品清单、数量、单价和预算。",
+      "version": "1.0.0",
+      "tags": ["产品", "设计", "预算", "数量", "清单"],
+      "examples": [
+        "为采纳的汝窑冰箱贴方向完成正式产品设计和预算",
+        "提交最终文创产品清单、数量和预算"
+      ],
+      "inputModes": ["text/plain"],
+      "outputModes": ["text/plain", "application/json"]
+    }
+  ]
+}

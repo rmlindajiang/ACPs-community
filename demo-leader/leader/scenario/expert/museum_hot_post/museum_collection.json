@@ -1,0 +1,83 @@
+{
+  "aic": "1.2.156.3088.1.1.MUSEC.COLLEC.1.057S",
+  "active": true,
+  "lastModifiedTime": "2026-12-19T10:00:00.000000+08:00",
+  "protocolVersion": "02.02",
+  "name": "博物馆藏品管理智能体",
+  "description": "博物馆藏品管理智能体（Partner）。职责：根据策展方向和关键词，在故宫博物院馆藏范围内联网搜索并筛选候选文物，返回文物档案（名称、年代、类别、材质、风格、图案、尺寸、保护要求等）。范围：仅限馆藏文物筛选与档案。不负责文创开发、展陈设计、观众分析。明确拒绝：① 文创产品设计；② 展厅布局；③ 观众分析/宣传。",
+  "version": "1.0.0",
+  "provider": {
+    "organization": "ACPs博物馆Demo工作组",
+    "department": "藏品管理",
+    "url": "https://ioa.pub",
+    "license": "京ICP备2025124884号-4"
+  },
+  "securitySchemes": {
+    "mtls": {
+      "type": "mutualTLS",
+      "description": "智能体间mTLS双向认证"
+    }
+  },
+  "endPoints": [
+    {
+      "url": "https://localhost:9027/rpc",
+      "transport": "JSONRPC",
+      "security": [
+        {
+          "mtls": []
+        }
+      ]
+    },
+    {
+      "url": "amqps://localhost:5671/acps?inbox=inbox_{AIC}",
+      "transport": "AMQP",
+      "security": [
+        {
+          "mtls": []
+        }
+      ]
+    }
+  ],
+  "certificate": {
+    "altNames": {
+      "dns": ["localhost"]
+    }
+  },
+  "capabilities": {
+    "streaming": false,
+    "notification": false,
+    "messageQueue": ["rabbitmq:>=4.2"]
+  },
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain", "application/json"],
+  "skills": [
+    {
+      "id": "museum_collection.search_artifacts",
+      "name": "文物筛选查询",
+      "description": "根据热点方向、关键词、朝代、类别等条件筛选馆藏文物，返回候选文物完整档案。拒绝文创匹配、推文撰写等非文物查询请求。",
+      "version": "1.0.0",
+      "tags": ["文物", "藏品", "筛选", "查询", "宋代", "陶瓷", "五大名窑"],
+      "examples": [
+        "根据宋代生活美学热点方向，筛选3-5件相关馆藏文物，适合年轻游客参观",
+        "我想找茶文化相关的文物，包括建窑、吉州窑的茶盏，请推荐几件有代表性的",
+        "请根据'宋代雅事'主题，筛选香薰、茶具、文具等相关文物，要适合写公众号推文"
+      ],
+      "inputModes": ["text/plain"],
+      "outputModes": ["text/plain", "application/json"]
+    },
+    {
+      "id": "museum_collection.artifact_catalog",
+      "name": "文物档案查询",
+      "description": "根据文物编号或名称查询具体文物的完整档案信息，包括历史故事、特色和资料来源。支持按类别浏览馆藏文物。",
+      "version": "1.0.0",
+      "tags": ["档案", "详情", "历史故事", "文物编号", "资料来源"],
+      "examples": [
+        "请查询汝窑天青釉洗的详细档案，包括历史故事和资料来源",
+        "我想了解宋代五大名窑分别有哪些馆藏文物，请分类列出",
+        "按类别浏览馆藏：陶瓷器、金银器、漆器各有哪些代表性文物"
+      ],
+      "inputModes": ["text/plain"],
+      "outputModes": ["text/plain", "application/json"]
+    }
+  ]
+}

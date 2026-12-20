@@ -1,0 +1,69 @@
+{
+  "aic": "1.2.156.3088.1.1.MUSEC.OPERT.1.0UOR",
+  "active": true,
+  "lastModifiedTime": "2026-12-19T10:00:00.000000+08:00",
+  "protocolVersion": "02.02",
+  "name": "运营与观众宣传智能体",
+  "description": "运营与观众宣传智能体（Partner）。职责：分析目标观众兴趣与参观需求；提供预计客流、互动区分流、排队与疏散方案；提供安保、引导、讲解及工作人员配置；汇总施工、文创、人员、宣传等费用形成总体成本预算；输出官网介绍、宣传方案、参观指南和讲解培训材料。范围：仅限运营统筹与观众宣传。不负责文物筛选、文创设计、展陈空间设计。明确拒绝：① 文物查询/筛选；② 文创产品设计；③ 展厅布局设计。",
+  "version": "1.0.0",
+  "provider": {
+    "organization": "ACPs博物馆Demo工作组",
+    "department": "运营宣传",
+    "url": "https://ioa.pub",
+    "license": "京ICP备2025124884号-4"
+  },
+  "securitySchemes": {
+    "mtls": {
+      "type": "mutualTLS",
+      "description": "智能体间mTLS双向认证"
+    }
+  },
+  "endPoints": [
+    {
+      "url": "https://localhost:9026/rpc",
+      "transport": "JSONRPC",
+      "security": [{ "mtls": [] }]
+    },
+    {
+      "url": "amqps://localhost:5671/acps?inbox=inbox_{AIC}",
+      "transport": "AMQP",
+      "security": [{ "mtls": [] }]
+    }
+  ],
+  "certificate": { "altNames": { "dns": ["localhost"] } },
+  "capabilities": {
+    "streaming": false,
+    "notification": false,
+    "messageQueue": ["rabbitmq:>=4.2"]
+  },
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain", "application/json"],
+  "skills": [
+    {
+      "id": "museum_operation.audience_analysis",
+      "name": "观众分析",
+      "description": "分析目标观众的兴趣偏好、参观需求和体验期待，为策展和运营提供依据。",
+      "version": "1.0.0",
+      "tags": ["观众", "兴趣", "需求", "客流", "人群"],
+      "examples": [
+        "分析宋代生活美学展览的目标观众兴趣和参观需求",
+        "给出预计客流和参观高峰时段"
+      ],
+      "inputModes": ["text/plain"],
+      "outputModes": ["text/plain", "application/json"]
+    },
+    {
+      "id": "museum_operation.operation_planning",
+      "name": "运营统筹与宣传",
+      "description": "提供客流分流、排队与疏散方案，安保/引导/讲解/人员配置，汇总总预算，并输出宣传方案、官网介绍、参观指南和讲解培训材料。",
+      "version": "1.0.0",
+      "tags": ["运营", "客流", "安保", "人员", "预算", "宣传", "讲解"],
+      "examples": [
+        "汇总施工、文创、人员、宣传费用形成总体预算",
+        "制定展览的宣传方案和参观指南"
+      ],
+      "inputModes": ["text/plain"],
+      "outputModes": ["text/plain", "application/json"]
+    }
+  ]
+}
