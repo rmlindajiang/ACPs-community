@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""博物馆主题展览策划 Demo —— 逐步顺序执行 + Leader 中转。
+"""博物馆 Demo —— 一个命令启动，可选择「策展」或「推文」两个场景。
 
-终端只显示简略过程（这步调用了哪个智能体、结果摘要）；
-完整 query / subQuery / leader.log / 每步完整结果 全部写入日志文件 museum_demo_run.log。
+终端只显示简略过程（调用了哪个智能体、结果摘要）；
+完整 query / subQuery / leader.log / 完整结果 全部写入日志文件 museum_demo_run.log。
 
 用法（WSL 内）：
     cd /mnt/d/Kaifeng-ACPs/ACPs-community
-    python3 run_museum_demo.py [自定义任务文本]
+    python3 run_museum_demo.py                # 交互选择：1 策展 / 2 推文
+    python3 run_museum_demo.py 1 [自定义需求]  # 直接跑策展（8 步）
+    python3 run_museum_demo.py 2 [自定义需求]  # 直接跑推文（单轮）
 """
 import datetime
 import json
@@ -32,6 +34,7 @@ API = "http://localhost:9031/api/v1"
 LEADER_LOG = "demo-leader/logs/leader.log"
 RUN_LOG = "museum_demo_run.log"
 DEFAULT_QUERY = "策划一个宋代生活美学主题展览，面向年轻观众，预算50万元以内，展厅约500平米"
+DEFAULT_POST_QUERY = "写一篇关于宋代五大名窑热点文物与文创产品的公众号推文，面向年轻游客"
 
 # 8 步编排：(维度, 技能ID, Partner 显示名, 本步任务)
 STEPS = [
@@ -311,10 +314,68 @@ def _final_summary(need: str, full_text: str) -> str:
         return full_text
 
 
+def _choose_mode() -> str:
+    """交互选择场景：1 策展 / 2 推文。"""
+    print("请选择要运行的场景：", flush=True)
+    print("  1) 策展 —— 主题展览策划（策展 Agent 当 Leader，8 步逐步执行）", flush=True)
+    print("  2) 推文 —— 博物馆热点文物与文创公众号推文（运营 Agent 当 Leader）", flush=True)
+    try:
+        c = _clean(input("请输入 1 或 2（直接回车默认 1）：").strip())
+    except (EOFError, KeyboardInterrupt):
+        c = ""
+    return "post" if c == "2" else "curation"
+
+
+def _run_post(need: str | None = None) -> None:
+    """推文场景：单轮，运营 Leader → 藏品 + 文创并行 → 公众号推文。"""
+    if not need:
+        try:
+            need = _clean(input("请输入推文需求（直接回车使用默认示例）：").strip()) or DEFAULT_POST_QUERY
+        except (EOFError, KeyboardInterrupt):
+            need = DEFAULT_POST_QUERY
+
+    say(f"推文需求：{need}")
+    log("#" * 72)
+    log(f"推文需求：{need}")
+    log("#" * 72)
+
+    result = _run_round(
+        need,
+        "推文场景 · 运营 Leader → 藏品管理 Agent + 文创开发 Agent（并行）",
+        "生成博物馆公众号推文",
+    )
+    if result:
+        say("=" * 72)
+        say("▼ 生成的公众号推文")
+        say("=" * 72)
+        print(result, flush=True)
+        say("=" * 72)
+        say(f"推文生成完成。详细过程与完整结果见日志：{RUN_LOG}")
+
+
 def main():
-    if len(sys.argv) > 1:
-        need = _clean(sys.argv[1])
-    else:
+    args = [_clean(a) for a in sys.argv[1:]]
+    mode: str | None = None
+    need: str | None = None
+
+    if args:
+        if args[0] in ("1", "curation", "--curation"):
+            mode = "curation"
+            need = " ".join(args[1:]) or None
+        elif args[0] in ("2", "post", "hot_post", "--post", "--hot-post"):
+            mode = "post"
+            need = " ".join(args[1:]) or None
+        else:
+            need = " ".join(args)
+
+    if mode is None:
+        mode = _choose_mode()
+
+    if mode == "post":
+        _run_post(need)
+        return
+
+    if not need:
         try:
             need = _clean(input("请输入办展需求（直接回车使用默认示例）：").strip()) or DEFAULT_QUERY
         except (EOFError, KeyboardInterrupt):
