@@ -17,18 +17,26 @@ from __future__ import annotations
 import argparse
 import contextlib
 import http.server
+import json
 import os
 import socket
 import socketserver
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
 from leader.runtime_paths import resolve_web_app_root
 
+try:
+    from web_app import museum_bridge
+except ImportError:
+    import museum_bridge  # type: ignore[no-redef]
+
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 9030
+DEFAULT_LEADER_API = "http://127.0.0.1:9031"
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -48,13 +56,104 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Expires", "0")
         super().end_headers()
 
+    def _bridge_api_base(self) -> str:
+        return self._api_upstream or os.environ.get("LEADER_API_UPSTREAM", "").strip() or DEFAULT_LEADER_API
+
+    def _send_json(self, status_code: int, payload: dict):
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(status_code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _read_json_body(self) -> dict:
+        length = int(self.headers.get("Content-Length", "0") or "0")
+        if length <= 0:
+            return {}
+        raw = self.rfile.read(length)
+        return json.loads(raw.decode("utf-8"))
+
+    def _handle_bridge_get(self) -> bool:
+        parsed = urllib.parse.urlsplit(self.path)
+        path = parsed.path
+        if not path.startswith("/bridge/museum/"):
+            return False
+        try:
+            if path == "/bridge/museum/status":
+                self._send_json(200, museum_bridge.get_bridge_status(self._bridge_api_base()))
+                return True
+            if path.startswith("/bridge/museum/jobs/"):
+                job_id = path[len("/bridge/museum/jobs/") :].strip("/")
+                snap = museum_bridge.get_job_snapshot(job_id)
+                if snap is None:
+                    self._send_json(404, {"error": f"Job not found: {job_id}"})
+                else:
+                    self._send_json(200, snap)
+                return True
+            self._send_json(404, {"error": "Unknown bridge endpoint"})
+            return True
+        except Exception as exc:  # noqa: BLE001
+            self._send_json(500, {"error": str(exc)})
+            return True
+
+    def _handle_bridge_post(self) -> bool:
+        parsed = urllib.parse.urlsplit(self.path)
+        path = parsed.path
+        if not path.startswith("/bridge/museum/"):
+            return False
+        try:
+            data = self._read_json_body()
+            if path == "/bridge/museum/start":
+                res = museum_bridge.start_curation_job(
+                    api_base=self._bridge_api_base(),
+                    need=data.get("need", ""),
+                    mode=data.get("mode", "direct_rpc"),
+                    start_step=data.get("startStep", 1),
+                    end_step=data.get("endStep"),
+                    existing_relays=data.get("existingRelays"),
+                    step_task_override=data.get("stepTaskOverride"),
+                    run_final_summary=data.get("runFinalSummary", True),
+                    allow_default_audience=bool(data.get("allowDefaultAudience", False)),
+                )
+                self._send_json(200, res)
+                return True
+            if path == "/bridge/museum/summarize":
+                res = museum_bridge.summarize_relays(
+                    need=data.get("need", ""),
+                    relays_map=data.get("relays") or {},
+                )
+                self._send_json(200, res)
+                return True
+            if path == "/bridge/museum/hot-topic":
+                res = museum_bridge.generate_hot_topic_report(data.get("query", ""))
+                self._send_json(200 if not res.get("error") else 502, res)
+                return True
+            if path.startswith("/bridge/museum/jobs/") and path.endswith("/cancel"):
+                job_id = path[len("/bridge/museum/jobs/") : -len("/cancel")].strip("/")
+                snap = museum_bridge.cancel_job(job_id, self._bridge_api_base())
+                if snap is None:
+                    self._send_json(404, {"error": f"Job not found: {job_id}"})
+                else:
+                    self._send_json(200, snap)
+                return True
+            self._send_json(404, {"error": "Unknown bridge endpoint"})
+            return True
+        except Exception as exc:  # noqa: BLE001
+            self._send_json(500, {"error": str(exc)})
+            return True
+
     def do_GET(self):
+        if self._handle_bridge_get():
+            return
         if self._api_upstream and self.path.startswith("/api/"):
             self._proxy_api()
             return
         super().do_GET()
 
     def do_POST(self):
+        if self._handle_bridge_post():
+            return
         if self._api_upstream and self.path.startswith("/api/"):
             self._proxy_api()
             return
@@ -132,8 +231,9 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
         self.send_error(404, "Not Found")
 
 
-class ReusableTCPServer(socketserver.TCPServer):
+class ReusableTCPServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
     allow_reuse_address = True
+    daemon_threads = True
 
 
 def find_free_port(host: str, port: int) -> int:

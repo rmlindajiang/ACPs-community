@@ -3,224 +3,517 @@
 
 <head>
     <meta charset="UTF-8" />
-    <title>智能助理</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ACPs · 博物馆智能体系统</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
-    <style>
-        /* 新增状态显示样式 */
-        .status-bar {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-left: auto;
-        }
-
-        .status-badge {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 500;
-        }
-
-        .status-pending {
-            background: #fff3cd;
-            color: #856404;
-        }
-
-        .status-running {
-            background: #cce5ff;
-            color: #004085;
-        }
-
-        .status-awaiting_input {
-            background: #f8d7da;
-            color: #721c24;
-        }
-
-        .status-completed {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .status-failed {
-            background: #f5c6cb;
-            color: #721c24;
-        }
-
-        .status-cancelled {
-            background: #e2e3e5;
-            color: #383d41;
-        }
-
-        .progress-display {
-            font-size: 11px;
-            color: #666;
-        }
-
-        .partner-state {
-            font-size: 10px;
-            padding: 2px 6px;
-            border-radius: 4px;
-            margin-left: 8px;
-        }
-
-        .state-working {
-            background: #cce5ff;
-            color: #004085;
-        }
-
-        .state-completed {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .state-failed {
-            background: #f5c6cb;
-            color: #721c24;
-        }
-
-        .state-awaiting-input {
-            background: #fff3cd;
-            color: #856404;
-        }
-
-        .partner-card.clarification {
-            border-left: 4px solid #ffc107;
-            background: #fffef5;
-        }
-
-        .message.system {
-            background: #f0f0f0;
-            font-style: italic;
-            color: #666;
-        }
-
-        /* 模式选择器样式 */
-        .mode-selector {
-            display: flex;
-            gap: 12px;
-            align-items: center;
-            margin-right: auto;
-        }
-
-        .mode-selector.hidden {
-            display: none;
-        }
-
-        .mode-option {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            cursor: pointer;
-            font-size: 13px;
-            color: #555;
-            padding: 4px 8px;
-            border-radius: 6px;
-            transition: all 0.15s;
-        }
-
-        .mode-option:hover {
-            background: #f1f5f9;
-        }
-
-        .mode-option input[type="radio"] {
-            margin: 0;
-            cursor: pointer;
-        }
-
-        .mode-option input[type="radio"]:checked+span {
-            color: #2563eb;
-            font-weight: 500;
-        }
-
-        /* 右上角模式徽章 */
-        .mode-badge {
-            font-size: 12px;
-            font-weight: 500;
-            padding: 3px 10px;
-            border-radius: 12px;
-        }
-
-        .mode-badge.mode-direct {
-            background: #dbeafe;
-            color: #1e40af;
-        }
-
-        .mode-badge.mode-group {
-            background: #d1fae5;
-            color: #065f46;
-        }
-
-        .message h2,
-        .message h3 {
-            margin: 8px 0 4px 0;
-        }
-
-        .message ul {
-            margin: 4px 0;
-            padding-left: 20px;
-        }
-    </style>
 </head>
 
 <body>
-    <header class="app-header">
-        <h1>智能助理</h1>
-        <div class="toolbar">
-            <button id="newSessionBtn" title="开始新的会话 (将清空当前对话)">新会话</button>
-            <button id="logoutBtn" class="secondary hidden" type="button" title="退出当前登录">退出</button>
-            <span id="authDisplay" class="auth-chip hidden"></span>
-            <span id="modeDisplay" class="mode-badge mode-direct">直连模式</span>
-            <span id="sessionDisplay" class="session-id"></span>
-            <div class="status-bar">
-                <span id="statusDisplay" class="status-badge"></span>
-                <span id="progressDisplay" class="progress-display"></span>
+    <div class="app-shell">
+        <!-- ===============================================================
+             顶部导航栏
+             =============================================================== -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <a class="brand" href="#top" id="brandHome" title="ACPs 博物馆多智能体协作平台">
+                    <!-- 宋式歇山亭台徽标 -->
+                    <svg class="brand-icon" viewBox="0 0 44 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M22 3.2L22 5.4" stroke="#185E45" stroke-width="1.6" stroke-linecap="round"/>
+                        <circle cx="22" cy="2.6" r="1.2" fill="#185E45"/>
+                        <path d="M9.5 13.8C13.8 12 18.2 9.2 22 5.4C25.8 9.2 30.2 12 34.5 13.8" stroke="#185E45" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M6 15.2C10.5 14.8 16.5 14 22 14C27.5 14 33.5 14.8 38 15.2" stroke="#185E45" stroke-width="1.6" stroke-linecap="round"/>
+                        <path d="M4.2 18.8C9.8 18.2 15.8 17.5 22 17.5C28.2 17.5 34.2 18.2 39.8 18.8" stroke="#185E45" stroke-width="1.7" stroke-linecap="round"/>
+                        <path d="M12.5 14.5L11.2 18.2M31.5 14.5L32.8 18.2M17.5 14.2L17 17.7M26.5 14.2L27 17.7M22 14V17.5" stroke="#185E45" stroke-width="1.2" stroke-linecap="round"/>
+                        <path d="M10.5 18.8V26.2M15.8 18.4V26.2M28.2 18.4V26.2M33.5 18.8V26.2" stroke="#185E45" stroke-width="1.65" stroke-linecap="round"/>
+                        <path d="M15.8 23.2H28.2" stroke="#185E45" stroke-width="1.2"/>
+                        <path d="M7.5 26.4H36.5" stroke="#185E45" stroke-width="1.7" stroke-linecap="round"/>
+                        <path d="M5.5 28.8H38.5" stroke="#185E45" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                    <span class="brand-name">ACPs</span>
+                </a>
+
+                <span class="topbar-divider" aria-hidden="true"></span>
+
+                <nav class="main-nav" role="tablist" aria-label="业务场景">
+                    <button type="button" class="nav-tab is-active" role="tab" aria-selected="true" data-scenario="museum_curation" id="tabCuration">
+                        <span>展览策划</span>
+                    </button>
+                    <button type="button" class="nav-tab" role="tab" aria-selected="false" data-scenario="museum_hot_post" id="tabHotPost">
+                        <span>推文创作</span>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="topbar-right">
+                <button type="button" class="history-btn new-chat-btn" id="newSessionBtn" title="开启新对话 / 新策划">
+                    <svg class="icon-svg" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <rect x="4" y="4" width="14" height="14" rx="3.2" stroke="currentColor" stroke-width="1.6"/>
+                        <path d="M11 7.6V14.4M7.6 11H14.4" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+                    </svg>
+                    <span>新建对话</span>
+                </button>
+
+                <button type="button" class="history-btn" id="historyBtn" title="查看协作历史记录">
+                    <svg class="icon-svg" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M4.2 11A6.8 6.8 0 1 1 6.2 15.8" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+                        <path d="M4.2 7.2V11.2H8.2" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M11 7.4V11.1L13.6 12.6" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>历史记录</span>
+                </button>
+
+                <span class="topbar-divider" aria-hidden="true"></span>
+
+                <div class="avatar-wrap">
+                    <button type="button" class="avatar-btn" id="settingsBtn" title="连接状态与协作设置" aria-expanded="false">
+                        <img src="assets/avatar-shanshui.jpg" alt="馆方策展人" class="avatar-img" />
+                        <span class="connection-dot" id="connectionDot" title="后端状态"></span>
+                    </button>
+
+                    <!-- 低调的连接与设置浮层（默认收起，保持顶栏纯净） -->
+                    <div class="settings-popover hidden" id="settingsPopover" role="dialog" aria-label="系统与协作设置">
+                        <div class="popover-head">
+                            <span class="popover-title">ACPs 协作控制台</span>
+                            <span class="api-pill" id="apiStatusPill">检测中…</span>
+                        </div>
+
+                        <div class="popover-row">
+                            <label class="popover-label">协作引擎</label>
+                            <div class="segmented-mini" id="engineSelector">
+                                <button type="button" class="seg-btn is-active" data-engine="auto">自动探测</button>
+                                <button type="button" class="seg-btn" data-engine="live">真实后端</button>
+                                <button type="button" class="seg-btn" data-engine="demo">雅集演示</button>
+                            </div>
+                        </div>
+
+                        <div class="popover-row">
+                            <label class="popover-label">ACPs 通信模式</label>
+                            <div class="segmented-mini" id="modeSelector">
+                                <button type="button" class="seg-btn is-active" data-mode="direct_rpc">直连模式</button>
+                                <button type="button" class="seg-btn" data-mode="group">群组模式</button>
+                            </div>
+                        </div>
+
+                        <div class="popover-row">
+                            <label class="popover-label">编排节奏</label>
+                            <div class="segmented-mini" id="flowSelector">
+                                <button type="button" class="seg-btn is-active" data-flow="step8">八步编排</button>
+                                <button type="button" class="seg-btn" data-flow="single">单轮直达</button>
+                            </div>
+                        </div>
+
+                        <div class="popover-meta">
+                            <div><span>会话 ID</span><code id="sessionIdText">demo_song_aesthetics</code></div>
+                            <div><span>API 地址</span><code id="apiBaseText">http://localhost:9031</code></div>
+                            <div id="authRow" class="hidden"><span>当前账号</span><code id="authDisplay"></code></div>
+                        </div>
+
+                        <div class="popover-actions">
+                            <button type="button" class="btn-outline-sm" id="recheckApiBtn">重新探测后端</button>
+                            <button type="button" class="btn-outline-sm hidden" id="logoutBtn">退出登录</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ===============================================================
+             主工作区：左侧宋代青绿山水协作画卷 + 右侧阶段成果面板
+             =============================================================== -->
+        <main class="workspace">
+            <!-- 左侧画卷区 -->
+            <section class="canvas-stage" id="canvasStage">
+                <!-- 青绿山水底图与宣纸柔光层 -->
+                <div class="shanshui-backdrop" aria-hidden="true"></div>
+                <div class="shanshui-veil" aria-hidden="true"></div>
+
+                <!-- 画卷顶部：展览标题 + 朱文印章 + 视图切换 -->
+                <div class="stage-header">
+                    <div class="exhibition-heading">
+                        <div class="title-row">
+                            <h1 class="exhibition-title" id="exhibitionTitle">博物馆智能体系统</h1>
+                            <!-- 传统朱文方印 SVG -->
+                            <span class="vermilion-seal" id="vermilionSeal" title="博物雅集">
+                                <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <rect x="2" y="2" width="32" height="32" rx="4.5" fill="#B53429"/>
+                                    <rect x="4.5" y="4.5" width="27" height="27" rx="2.5" stroke="#F6E5D4" stroke-width="1.2" stroke-opacity="0.82"/>
+                                    <!-- 精刻篆体意象四字格 -->
+                                    <path d="M18 5.2V30.8M5.2 18H30.8" stroke="#F6E5D4" stroke-width="0.7" stroke-opacity="0.35"/>
+                                    <text x="11.5" y="14.8" text-anchor="middle" fill="#FDF3E7" font-family="'Noto Serif SC', 'Songti SC', serif" font-size="8.6" font-weight="700">博</text>
+                                    <text x="24.5" y="14.8" text-anchor="middle" fill="#FDF3E7" font-family="'Noto Serif SC', 'Songti SC', serif" font-size="8.6" font-weight="700">雅</text>
+                                    <text x="11.5" y="27.2" text-anchor="middle" fill="#FDF3E7" font-family="'Noto Serif SC', 'Songti SC', serif" font-size="8.6" font-weight="700">物</text>
+                                    <text x="24.5" y="27.2" text-anchor="middle" fill="#FDF3E7" font-family="'Noto Serif SC', 'Songti SC', serif" font-size="8.6" font-weight="700">集</text>
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="collab-subtitle" id="collabSubtitle">
+                            <span class="live-dot" id="collabLiveDot"></span>
+                            <span id="collabSubtitleText">智能体协作</span>
+                        </div>
+                    </div>
+
+                    <div class="view-switcher" role="tablist" aria-label="画布视图切换">
+                        <button type="button" class="view-tab is-active" id="viewCollabBtn" data-view="collab" aria-selected="true">协作视图</button>
+                        <span class="view-sep" aria-hidden="true"></span>
+                        <button type="button" class="view-tab" id="viewPlanBtn" data-view="plan" aria-selected="false">方案视图</button>
+                    </div>
+                </div>
+
+                <!-- =======================================================
+                     视图 A：多智能体协作画布
+                     ======================================================= -->
+                <div class="collab-view" id="collabView">
+                    <div class="graph-canvas" id="graphCanvas">
+                        <!-- 连线与流光珠链 SVG 层（1000 x 560 统一坐标系） -->
+                        <svg class="graph-edges" id="graphEdges" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
+                            <defs>
+                                <filter id="goldGlow" x="-30%" y="-30%" width="160%" height="160%">
+                                    <feGaussianBlur stdDeviation="4" result="blur"/>
+                                    <feMerge>
+                                        <feMergeNode in="blur"/>
+                                        <feMergeNode in="SourceGraphic"/>
+                                    </feMerge>
+                                </filter>
+                                <linearGradient id="activeGoldGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#F6D57A"/>
+                                    <stop offset="50%" stop-color="#FFEBA8"/>
+                                    <stop offset="100%" stop-color="#F1B746"/>
+                                </linearGradient>
+                                <radialGradient id="beadGrad" cx="40%" cy="35%" r="60%">
+                                    <stop offset="0%" stop-color="#FFFDF4"/>
+                                    <stop offset="55%" stop-color="#FFE087"/>
+                                    <stop offset="100%" stop-color="#E4A330"/>
+                                </radialGradient>
+                            </defs>
+
+                            <!-- 4 条优雅 S 型金线连线（端点微嵌入圆盘底层，任意视口下均严丝合缝） -->
+                            <g id="staticEdges">
+                                <path id="edge-collection" class="edge-line" d="M 434 262 C 352 232, 315 132, 226 132" />
+                                <path id="edge-operation" class="edge-line" d="M 434 310 C 352 340, 315 442, 226 442" />
+                                <path id="edge-creative" class="edge-line" d="M 526 262 C 598 206, 650 140, 734 132" />
+                                <path id="edge-exhibition" class="edge-line" d="M 526 310 C 608 340, 645 442, 734 442" />
+                            </g>
+
+                            <!-- 活跃通道的流光金珠轨迹 -->
+                            <g id="activeFlowLayer" filter="url(#goldGlow)"></g>
+                        </svg>
+
+                        <!-- 悬浮任务指令气泡（紧随当前活跃边） -->
+                        <div class="dispatch-bubble" id="dispatchBubble" data-target="creative">
+                            <span id="dispatchBubbleText">请细化莲瓣茶盏设计</span>
+                        </div>
+
+                        <!-- 中央核心节点：策展助手（青玉雕花圆璧 + 底部独立标题） -->
+                        <div class="agent-node hub-node" id="node-hub" data-agent="hub" style="left: 48%; top: 51%;">
+                            <div class="status-pill pill-active" id="pill-hub">
+                                <span class="spinner-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                                <span class="pill-text" id="pill-text-hub">分派设计任务</span>
+                            </div>
+                            <button type="button" class="medallion hub-medallion" id="btn-hub" aria-label="策展助手">
+                                <span class="hub-jade-bg" aria-hidden="true"></span>
+                                <span class="hub-inner-content">
+                                    <!-- 鎏金宋式亭台图标 -->
+                                    <svg class="hub-pavilion-icon" viewBox="0 0 64 46" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                        <defs>
+                                            <linearGradient id="goldPavilion" x1="12" y1="4" x2="52" y2="42" gradientUnits="userSpaceOnUse">
+                                                <stop offset="0%" stop-color="#FFF2B8"/>
+                                                <stop offset="48%" stop-color="#ECC76D"/>
+                                                <stop offset="100%" stop-color="#C6963B"/>
+                                            </linearGradient>
+                                        </defs>
+                                        <circle cx="32" cy="5" r="2" fill="url(#goldPavilion)"/>
+                                        <path d="M13 18.5C20 15.8 26.5 11.4 32 6.8C37.5 11.4 44 15.8 51 18.5C45 18.2 38.6 17.8 32 17.8C25.4 17.8 19 18.2 13 18.5Z" fill="url(#goldPavilion)"/>
+                                        <path d="M7.5 23.6C15.8 22.8 23.8 22.2 32 22.2C40.2 22.2 48.2 22.8 56.5 23.6L53.5 25.4H10.5L7.5 23.6Z" fill="url(#goldPavilion)"/>
+                                        <rect x="17" y="18.2" width="30" height="3.6" fill="url(#goldPavilion)" fill-opacity="0.88"/>
+                                        <path d="M15.5 25.4V36.8M23.5 25.4V36.8M32 25.4V36.8M40.5 25.4V36.8M48.5 25.4V36.8" stroke="url(#goldPavilion)" stroke-width="2.4" stroke-linecap="round"/>
+                                        <path d="M11 37.5H53M8 41.2H56" stroke="url(#goldPavilion)" stroke-width="2.4" stroke-linecap="round"/>
+                                    </svg>
+                                </span>
+                            </button>
+                            <span class="hub-label" id="hubLabel">策展助手</span>
+                        </div>
+
+                        <!-- 卫星节点 1（左上）：藏品管理 -->
+                        <div class="agent-node sat-node is-done" id="node-collection" data-agent="collection" style="left: 18.5%; top: 23.5%;">
+                            <div class="status-pill pill-done" id="pill-collection">
+                                <span class="check-circle" aria-hidden="true">✓</span>
+                                <span class="pill-text" id="pill-text-collection">已选出 3 件</span>
+                            </div>
+                            <button type="button" class="medallion sat-medallion" id="btn-collection" aria-label="藏品管理">
+                                <!-- 宋代青瓷缠枝花梅瓶矢量插画 -->
+                                <svg class="sat-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <path d="M27.2 12.2H36.8C37.6 12.2 38.1 13.1 37.6 13.8L35.4 16.5C35.2 17.5 35.4 18.6 36.2 19.3C41.8 22.8 44.5 28.4 43.2 35.4C41.8 42.4 37.6 47.2 37.2 51.8H26.8C26.4 47.2 22.2 42.4 20.8 35.4C19.5 28.4 22.2 22.8 27.8 19.3C28.6 18.6 28.8 17.5 28.6 16.5L26.4 13.8C25.9 13.1 26.4 12.2 27.2 12.2Z" fill="#1E684C"/>
+                                    <rect x="25.2" y="51.6" width="13.6" height="2.4" rx="1.1" fill="#16503A"/>
+                                    <path d="M28.6 18.5H35.4" stroke="#E9DFC5" stroke-width="1.2" stroke-linecap="round"/>
+                                    <!-- 瓶身白描缠枝莲纹 -->
+                                    <path d="M32 25.5C30.4 28.8 29.8 34 31.8 42.5" stroke="#F4ECDA" stroke-width="1.35" stroke-linecap="round"/>
+                                    <circle cx="32.2" cy="27.2" r="2.2" fill="#F4ECDA"/>
+                                    <circle cx="29.3" cy="28.4" r="1.4" fill="#F4ECDA"/>
+                                    <circle cx="35.1" cy="28.4" r="1.4" fill="#F4ECDA"/>
+                                    <path d="M31.2 33.2C28 32.8 26.2 34.8 26.6 36.8C28.4 36.8 30.2 35.6 31.2 33.2Z" fill="#F4ECDA"/>
+                                    <path d="M32.4 36C35.8 35.2 37.6 37 37.2 39.2C35.2 39.2 33.6 38 32.4 36Z" fill="#F4ECDA"/>
+                                    <path d="M27.4 44.5C29.6 43.2 34.4 43.2 36.6 44.5" stroke="#F4ECDA" stroke-width="1.1" stroke-linecap="round" opacity="0.8"/>
+                                    <circle cx="34.5" cy="31.8" r="1.1" fill="#F4ECDA"/>
+                                    <circle cx="28.6" cy="39.5" r="1.1" fill="#F4ECDA"/>
+                                </svg>
+                            </button>
+                            <span class="sat-label" id="label-collection">藏品管理</span>
+                        </div>
+
+                        <!-- 卫星节点 2（左下）：运营宣传 -->
+                        <div class="agent-node sat-node is-done" id="node-operation" data-agent="operation" style="left: 18.5%; top: 79%;">
+                            <div class="status-pill pill-done" id="pill-operation">
+                                <span class="check-circle" aria-hidden="true">✓</span>
+                                <span class="pill-text" id="pill-text-operation">画像已完成</span>
+                            </div>
+                            <button type="button" class="medallion sat-medallion" id="btn-operation" aria-label="运营宣传">
+                                <!-- 宋代双人雅谈观卷矢量插画 -->
+                                <svg class="sat-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <!-- 左侧雅士 -->
+                                    <circle cx="23.5" cy="18.2" r="3.4" fill="#1E684C"/>
+                                    <path d="M21.2 15.2C22.4 13.8 24.8 13.8 25.8 15.2" stroke="#1E684C" stroke-width="1.6" stroke-linecap="round"/>
+                                    <path d="M18.2 25.2C18.8 22.8 21 21.8 23.8 21.8C26.2 21.8 28.4 23 29.6 25.4L31.4 31.2L27.5 32.2L28.5 51H18.4L19.4 34.4L16.8 33.4L18.2 25.2Z" fill="#1E684C"/>
+                                    <path d="M22.5 23.2V34.5M20.2 35.2H27.2" stroke="#F4ECDA" stroke-width="1.15" stroke-linecap="round"/>
+                                    <!-- 右侧执卷者 -->
+                                    <circle cx="40.8" cy="19.2" r="3.2" fill="#1E684C"/>
+                                    <path d="M35.4 25.8C36.6 23.4 38.6 22.6 41 22.6C43.5 22.6 45.4 23.8 46.2 26.4L47.2 34.8L44.6 35.4L45.4 51H36.6L37.4 34.8L33.8 33L35.4 25.8Z" fill="#1E684C"/>
+                                    <!-- 手中展卷 / 策展笺 -->
+                                    <rect x="29.4" y="28.2" width="6.2" height="8.4" rx="0.8" transform="rotate(-10 29.4 28.2)" fill="#F7F0DF" stroke="#1E684C" stroke-width="1.35"/>
+                                    <path d="M31 30.8H34.2M31.3 33H34.4" stroke="#1E684C" stroke-width="1" stroke-linecap="round"/>
+                                    <path d="M40.5 24.4V34.5M38 35.4H44" stroke="#F4ECDA" stroke-width="1.1" stroke-linecap="round"/>
+                                </svg>
+                            </button>
+                            <span class="sat-label" id="label-operation">运营宣传</span>
+                        </div>
+
+                        <!-- 卫星节点 3（右上）：文创开发（默认活跃高亮） -->
+                        <div class="agent-node sat-node is-active is-selected" id="node-creative" data-agent="creative" style="left: 77.5%; top: 23.5%;">
+                            <div class="status-pill pill-active" id="pill-creative">
+                                <span class="spinner-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                                <span class="pill-text" id="pill-text-creative">拟定产品规格</span>
+                            </div>
+                            <button type="button" class="medallion sat-medallion" id="btn-creative" aria-label="文创开发">
+                                <!-- 兼毫毛笔与墨韵流云矢量插画 -->
+                                <svg class="sat-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <!-- 笔杆与笔锋 -->
+                                    <path d="M46.2 14.2C47.2 13.2 48.8 13.4 49.5 14.5C50.1 15.4 49.9 16.6 49.1 17.4L34.4 35.6L30.8 32.5L46.2 14.2Z" fill="#1C684C"/>
+                                    <path d="M34.4 35.6L30.8 32.5L29.1 34.8L32.4 37.6L34.4 35.6Z" fill="#C9A24B"/>
+                                    <path d="M29.1 34.8C26.4 37.6 24.6 41.2 24.2 44.8C27.8 43.8 30.6 41.2 32.4 37.6L29.1 34.8Z" fill="#17523C"/>
+                                    <!-- 笔下水墨涟漪 -->
+                                    <path d="M18 46.2C21.2 44.2 25.5 44.2 29.4 45.4C33.4 46.6 38.4 46.8 44.5 44.5" stroke="#1E684C" stroke-width="1.7" stroke-linecap="round"/>
+                                    <path d="M22.5 49.8C26.8 48.4 31.8 48.8 36.8 49.8C40.2 50.4 43.8 49.8 46.6 48.4" stroke="#1E684C" stroke-width="1.35" stroke-linecap="round" opacity="0.72"/>
+                                    <path d="M16.5 48.4C18.6 47.4 20.6 47.4 22.8 48.1" stroke="#C8A24D" stroke-width="1.2" stroke-linecap="round"/>
+                                </svg>
+                            </button>
+                            <span class="sat-label" id="label-creative">文创开发</span>
+                        </div>
+
+                        <!-- 卫星节点 4（右下）：展陈设计 -->
+                        <div class="agent-node sat-node is-waiting" id="node-exhibition" data-agent="exhibition" style="left: 77.5%; top: 79%;">
+                            <div class="status-pill pill-waiting" id="pill-exhibition">
+                                <span class="wait-dot" aria-hidden="true"></span>
+                                <span class="pill-text" id="pill-text-exhibition">等待展品清单</span>
+                            </div>
+                            <button type="button" class="medallion sat-medallion" id="btn-exhibition" aria-label="展陈设计">
+                                <!-- 等轴测博物馆展厅与独立展柜矢量插画 -->
+                                <svg class="sat-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <!-- 后壁与侧墙 -->
+                                    <path d="M15 24.5L32 16.5L49 24.5V41.5L32 49.5L15 41.5V24.5Z" stroke="#246B50" stroke-width="1.65" stroke-linejoin="round" fill="#F8F3E5" fill-opacity="0.5"/>
+                                    <path d="M32 16.5V34.5M15 41.5L32 34.5L49 41.5" stroke="#246B50" stroke-width="1.3" stroke-linejoin="round" opacity="0.7"/>
+                                    <!-- 左墙画框与文物卷轴 -->
+                                    <path d="M19.5 26.8L27.5 23V32.5L19.5 36.2V26.8Z" stroke="#246B50" stroke-width="1.35" stroke-linejoin="round"/>
+                                    <path d="M21.8 31.8L23.8 29.2L25.6 30.8" stroke="#246B50" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <!-- 右墙展板 -->
+                                    <path d="M36.5 23L44.5 26.8V36.2L36.5 32.5V23Z" stroke="#246B50" stroke-width="1.35" stroke-linejoin="round"/>
+                                    <path d="M38.8 27.6L42.2 29.2M38.8 30.2L41.6 31.5" stroke="#246B50" stroke-width="1.1" stroke-linecap="round"/>
+                                    <!-- 展厅中央独立展柜 -->
+                                    <path d="M28.2 35.5L32 33.6L35.8 35.5V44.8L32 46.8L28.2 44.8V35.5Z" fill="#DFECD9" stroke="#1E684C" stroke-width="1.4" stroke-linejoin="round"/>
+                                    <path d="M28.2 40.2L32 42L35.8 40.2" stroke="#1E684C" stroke-width="1.2"/>
+                                    <circle cx="32" cy="37.6" r="1.4" fill="#1E684C"/>
+                                </svg>
+                            </button>
+                            <span class="sat-label" id="label-exhibition">展陈设计</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- =======================================================
+                     视图 B：方案视图（长卷方案文档）
+                     ======================================================= -->
+                <div class="plan-view hidden" id="planView">
+                    <div class="plan-scroll-card">
+                        <div class="plan-scroll-toolbar">
+                            <div class="plan-scroll-meta">
+                                <span class="plan-badge" id="planModeBadge">策展方案长卷</span>
+                                <span class="plan-updated" id="planUpdatedText">当前已同步至第 4 步 · 产品设计</span>
+                            </div>
+                            <div class="plan-scroll-actions">
+                                <button type="button" class="btn-outline-sm" id="copyPlanBtn">复制全文</button>
+                                <button type="button" class="btn-outline-sm" id="exportPlanBtn">导出 Markdown</button>
+                            </div>
+                        </div>
+                        <article class="plan-markdown-body" id="planMarkdownBody"></article>
+                    </div>
+                </div>
+
+                <!-- =======================================================
+                     底部悬浮策展需求输入框
+                     ======================================================= -->
+                <div class="composer-dock">
+                    <div class="composer-inner">
+                        <!-- 快捷需求与步骤菜单（点击左侧 + 弹出） -->
+                        <div class="quick-menu hidden" id="quickMenu" role="menu">
+                            <div class="quick-menu-title">快捷策展指令与示例</div>
+                            <button type="button" class="quick-item" data-action="advance-step">
+                                <span class="quick-dot"></span>
+                                <div>
+                                    <strong>推进下一步智能体协作</strong>
+                                    <small id="quickAdvanceHint">调用后端执行下一步骤</small>
+                                </div>
+                            </button>
+                            <button type="button" class="quick-item" data-action="run-full-demo">
+                                <span class="quick-dot"></span>
+                                <div>
+                                    <strong id="quickRunAllTitle">完整执行 8 步真实编排</strong>
+                                    <small id="quickRunAllDesc">按 ACPs 协议顺序调度四大智能体生成全案</small>
+                                </div>
+                            </button>
+                            <div class="quick-menu-sep"></div>
+                            <button type="button" class="quick-item" data-prompt="策划一个宋代生活美学主题展览，面向年轻观众，预算50万元以内，展厅约500平米">
+                                <span class="quick-tag">策展</span>
+                                <span>宋代生活美学主题展（500㎡ / 50万以内）</span>
+                            </button>
+                            <button type="button" class="quick-item" data-prompt="请把莲瓣茶盏增加宋韵礼盒版本，预算控制在5万元以内，并补充伴手礼说明">
+                                <span class="quick-tag">细化</span>
+                                <span>细化莲瓣茶盏礼盒方案与试制估算</span>
+                            </button>
+                            <button type="button" class="quick-item" data-prompt="围绕近期年轻人喜欢的宋代五大名窑与茶文化热点，推荐馆藏文物及文创，生成一篇微信公众号推文">
+                                <span class="quick-tag">推文</span>
+                                <span>宋代名窑与茶文化热点推文创作</span>
+                            </button>
+                        </div>
+
+                        <form class="composer-pill" id="composerForm" autocomplete="off">
+                            <button type="button" class="composer-plus" id="quickMenuBtn" title="快捷指令与模板" aria-expanded="false">
+                                <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <path d="M10 4V16M4 10H16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                                </svg>
+                            </button>
+                            <span class="composer-sep" aria-hidden="true"></span>
+                            <input
+                                type="text"
+                                id="composerInput"
+                                class="composer-input"
+                                placeholder="补充策展要求..."
+                                aria-label="补充策展要求"
+                            />
+                            <button type="submit" class="composer-send" id="composerSendBtn" title="发送指令 (Enter)">
+                                <svg class="send-icon" id="sendIcon" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <path d="M18.6 3.8L9.6 12.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M18.6 3.8L12.7 18.6L9.6 12.8L3.8 9.7L18.6 3.8Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                <svg class="stop-icon hidden" id="stopIcon" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <rect x="6" y="6" width="10" height="10" rx="2" fill="currentColor"/>
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===========================================================
+                 右侧阶段成果面板
+                 =========================================================== -->
+            <aside class="results-panel" id="resultsPanel" aria-label="阶段成果">
+                <div class="panel-header">
+                    <h2 class="panel-title">阶段成果</h2>
+                    <div class="panel-tools">
+                        <button type="button" class="icon-btn" id="expandResultBtn" title="展开详览">
+                            <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M12.5 3.5H16.5V7.5M7.5 16.5H3.5V12.5M16.2 3.8L11.5 8.5M3.8 16.2L8.5 11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                        <button type="button" class="icon-btn" id="copyResultBtn" title="复制阶段成果">
+                            <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <rect x="7" y="7" width="9.5" height="9.5" rx="1.6" stroke="currentColor" stroke-width="1.5"/>
+                                <path d="M13 7V4.8C13 4.08 12.42 3.5 11.7 3.5H4.8C4.08 3.5 3.5 4.08 3.5 4.8V11.7C3.5 12.42 4.08 13 4.8 13H7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 进度条区 -->
+                <div class="stage-progress-box">
+                    <div class="stage-step-row">
+                        <span class="stage-step-label" id="stageStepLabel">第 4 步 · 产品设计</span>
+                        <div class="step-nav-mini" aria-label="切换步骤">
+                            <button type="button" class="step-arrow" id="prevStepBtn" title="查看上一步">‹</button>
+                            <button type="button" class="step-arrow" id="nextStepBtn" title="查看/推进下一步">›</button>
+                        </div>
+                    </div>
+                    <div class="progress-bar-row">
+                        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" id="progressTrack">
+                            <div class="progress-fill" id="progressFill" style="width: 50%;"></div>
+                        </div>
+                        <span class="progress-pct" id="progressPct">50%</span>
+                    </div>
+                </div>
+
+                <!-- 成果正文区 -->
+                <div class="stage-deliverable" id="stageDeliverable">
+                    <!-- 由 app.js 动态渲染，首屏即精准呈现「莲瓣茶盏」设计方案 -->
+                </div>
+
+                <!-- 底部主按钮 -->
+                <div class="panel-footer">
+                    <button type="button" class="primary-cta-btn" id="primaryCtaBtn">查看设计稿</button>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- ===================================================================
+         历史记录侧滑抽屉
+         =================================================================== -->
+    <div class="drawer-backdrop hidden" id="historyBackdrop"></div>
+    <aside class="history-drawer hidden" id="historyDrawer" aria-label="历史记录">
+        <div class="drawer-header">
+            <h3>协作历史记录</h3>
+            <button type="button" class="icon-btn" id="closeHistoryBtn" title="关闭">✕</button>
+        </div>
+        <div class="drawer-list" id="historyList"></div>
+    </aside>
+
+    <!-- ===================================================================
+         设计稿 / 阶段详情模态框
+         =================================================================== -->
+    <div class="modal-backdrop hidden" id="detailModalBackdrop">
+        <div class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <span class="modal-badge" id="detailModalBadge">文创开发 · 方案一</span>
+                    <h3 id="detailModalTitle">莲瓣茶盏 · 产品设计稿</h3>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-outline-sm" id="modalCopyBtn">复制文本</button>
+                    <button type="button" class="icon-btn" id="closeModalBtn" title="关闭">✕</button>
+                </div>
+            </div>
+            <div class="modal-body" id="detailModalBody"></div>
+            <div class="modal-footer">
+                <div class="modal-step-dots" id="modalStepDots"></div>
+                <button type="button" class="primary-cta-btn compact" id="modalNextStepBtn">推进至下一步</button>
             </div>
         </div>
-    </header>
-    <main class="layout">
-        <div class="layout-row top-row">
-            <section class="panel conversation-panel">
-                <h2>用户对话</h2>
-                <div id="messages" class="messages" aria-live="polite"></div>
-                <form id="inputForm" class="input-form">
-                    <textarea id="userInput" placeholder="请输入您的旅行需求，例如：我10月去北京玩3天，想住在市中心，还想去长城和尝试本地美食。"
-                        rows="3"></textarea>
-                    <div class="form-actions">
-                        <div id="modeSelector" class="mode-selector">
-                            <label class="mode-option">
-                                <input type="radio" name="executionMode" value="direct_rpc" checked>
-                                <span>直连模式</span>
-                            </label>
-                            <label class="mode-option">
-                                <input type="radio" name="executionMode" value="group">
-                                <span>群组模式</span>
-                            </label>
-                        </div>
-                        <button type="submit">发送</button>
-                    </div>
-                </form>
-            </section>
-            <section class="panel analysis-panel">
-                <h2>请求分析 (API 响应)</h2>
-                <pre id="analysisJson" class="json-viewer placeholder">等待发送第一条消息...</pre>
-            </section>
-        </div>
-        <div class="layout-row bottom-row">
-            <section class="panel results-panel">
-                <h2>多 Agent 调用状态</h2>
-                <div id="partnerResults" class="partner-results placeholder">暂无结果</div>
-            </section>
-            <section class="panel final-panel">
-                <h2>整合结果</h2>
-                <div id="finalResponse" class="final-response placeholder">暂无结果</div>
-            </section>
-        </div>
-    </main>
-    <footer class="app-footer">
-        <small>当前实现：使用新的 Leader API (/api/v1/submit + /api/v1/result) 异步模式</small>
-    </footer>
+    </div>
+
+    <!-- 轻提示 Toast -->
+    <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- 保持与既有 ACPs 运行时配置兼容 -->
     <script src="runtime-config.js"></script>
     <script src="config.js"></script>
     <script src="app.js"></script>
